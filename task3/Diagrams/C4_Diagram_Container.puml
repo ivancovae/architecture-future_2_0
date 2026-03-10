@@ -1,0 +1,139 @@
+
+@startuml C4_Container_Diagram
+
+title C4 Container Diagram: Целевая архитектура "Будущее 2.0"
+
+skinparam defaultTextAlignment center
+
+set separator none
+
+top to bottom direction
+
+!$ICONURL = "https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/v3.0.0/icons"
+!include $ICONURL/common.puml
+!include $ICONURL/devicons/dotnet.puml
+!include $ICONURL/devicons/java.puml
+!include $ICONURL/devicons/go.puml
+!include $ICONURL/devicons/nodejs.puml
+!include $ICONURL/devicons2/csharp.puml
+
+!include $ICONURL/devicons/postgresql.puml
+!include $ICONURL/font-awesome/server.puml
+!include $ICONURL/font-awesome-5/database.puml
+
+!include <C4/C4_Container>
+
+Boundary(boundaryStuff, "<person>") {
+    Person(doctor, "Врач", "Медицинский персонал")
+    Person(analyst, "Аналитик", "Бизнес-аналитик")
+}
+Boundary(boundaryUsers, "<person>") {
+    Person(patient, "Пациент", "Пользователь услуг")
+}
+
+Enterprise_Boundary("Medical_future_2_0_Boundary", "Medical Future 2.0") {
+    System_Boundary("Medical_Boundary", "Медицинская платформа") {
+        Container(Medical.Web, "Web Portal", "React, TypeScript", "Веб-интерфейс для врачей и операторов")
+        Container(Medical.Mobile, "Mobile App", "React Native", "Мобильное приложение для пациентов")
+
+        Container(Medical.Api, "Medical API Gateway", "Kong/Apigee", "API Gateway для медицинских сервисов")
+        Container(Medical.PatientService, "Patient Service", "Go", "Управление данными пациентов")
+        Container(Medical.AppointmentService, "Appointment Service", "Go", "Управление записями на прием")
+        Container(Medical.EmrService, "EMR Service", "Java", "Электронные медицинские карты")
+
+        ContainerDb(Medical.Database, "Medical DB", "PostgreSQL", "Медицинские данные (без ПДн)")
+        ContainerDb(Medical.Storage, "Medical Storage", "S3/Object Storage", "Медицинские снимки и документы")
+    }
+
+    System_Boundary("Fintech_Boundary", "Финтех платформа") {
+        Container(Fintech.Web, "Banking Portal", "Angular", "Веб-интерфейс банка")
+        Container(Fintech.Api, "Fintech API Gateway", "Kong", "API Gateway для финансовых сервисов")
+        Container(Fintech.PaymentService, "Payment Service", "Java", "Обработка платежей")
+        Container(Fintech.LoanService, "Loan Service", "Java", "Управление кредитами")
+        Container(Fintech.AccountService, "Account Service", "Go", "Управление счетами")
+        ContainerDb(Fintech.Database, "Fintech DB", "PostgreSQL", "Финансовые данные")
+    }
+
+    System_Boundary("AI_Boundary", "AI платформа") {
+        Container(AI.Api, "AI API Gateway", "FastAPI", "API Gateway для AI сервисов")
+        Container(AI.DiagnosisService, "Diagnosis Service", "Python", "AI диагностика")
+        Container(AI.ImageAnalysis, "Image Analysis", "Python/TensorFlow", "Анализ медицинских снимков")
+        Container(AI.MLModels, "ML Models Storage", "MLflow", "Хранилище ML моделей")
+        ContainerDb(AI.Database, "AI DB", "PostgreSQL", "Метаданные AI анализов")
+    }
+
+    System_Boundary("Data_Boundary", "Платформа данных") {
+        Container(Data.Portal, "Data Portal", "React", "Портал самообслуживания")
+        Container(Data.Api, "Data API", "GraphQL", "API для доступа к данным")
+        ContainerDb(Data.Lake, "Data Lake", "S3/ADLS", "Озеро данных")
+        ContainerDb(Data.Warehouse, "Data Warehouse", "Snowflake/BigQuery", "Хранилище данных")
+        Container(Data.StreamingEngine, "Streaming Engine", "Apache Flink", "Потоковая обработка")
+        Container(Data.OlapEngine, "OLAP Engine", "ClickHouse", "Аналитическая БД")
+        Container(Data.BITool, "BI Tool", "Tableau/PowerBI", "Инструмент визуализации")
+    }
+
+    System_Boundary("Integration_Boundary", "Событийная шина") {
+        Container(Integration.EventBroker, "Event Broker", "Apache Kafka", "Брокер событий")
+        Container(Integration.SchemaRegistry, "Schema Registry", "Confluent", "Реестр схем событий")
+        Container(Integration.StreamProcessor, "Stream Processor", "Kafka Streams", "Обработка потоков")
+        Container(Integration.Dlq, "Dead Letter Queue", "Kafka", "Очередь необработанных событий")
+    }
+
+    System_Boundary("Platform_Boundary", "Платформенные сервисы") {
+        Container(Platform.AuthService, "Auth Service", "Keycloak", "Аутентификация и авторизация")
+        Container(Platform.NotificationService, "Notification Service", "Go", "Уведомления (email, SMS, push)")
+        Container(Platform.AuditService, "Audit Service", "Go", "Аудит действий пользователей")
+        Container(Platform.Monitoring, "Monitoring", "Prometheus/Grafana", "Мониторинг и алертинг")
+    }
+}
+
+' Relationships - Medical
+Rel(doctor, Medical.Web, "Использует", "HTTPS")
+Rel(patient, Medical.Mobile, "Использует", "HTTPS")
+Rel(Medical.Web, Medical.Api, "Вызывает", "HTTPS/REST")
+Rel(Medical.Mobile, Medical.Api, "Вызывает", "HTTPS/REST")
+Rel(Medical.Api, Medical.PatientService, "Маршрутизирует", "gRPC")
+Rel(Medical.Api, Medical.AppointmentService, "Маршрутизирует", "gRPC")
+Rel(Medical.Api, Medical.EmrService, "Маршрутизирует", "gRPC")
+Rel(Medical.PatientService, Medical.Database, "Читает/пишет", "SQL")
+Rel(Medical.EmrService, Medical.Storage, "Сохраняет файлы", "S3 API")
+
+' Relationships - Fintech
+Rel(patient, Fintech.Web, "Использует", "HTTPS")
+Rel(Fintech.Web, Fintech.Api, "Вызывает", "HTTPS/REST")
+Rel(Fintech.Api, Fintech.PaymentService, "Маршрутизирует", "gRPC")
+Rel(Fintech.Api, Fintech.LoanService, "Маршрутизирует", "gRPC")
+Rel(Fintech.PaymentService, Fintech.Database, "Читает/пишет", "SQL")
+
+' Relationships - AI
+Rel(doctor, AI.Api, "Запрашивает анализ", "HTTPS/REST")
+Rel(AI.Api, AI.DiagnosisService, "Маршрутизирует", "gRPC")
+Rel(AI.Api, AI.ImageAnalysis, "Маршрутизирует", "gRPC")
+Rel(AI.DiagnosisService, AI.MLModels, "Загружает модели", "HTTPS")
+Rel(AI.ImageAnalysis, Medical.Storage, "Читает снимки", "S3 API")
+
+' Relationships - Data Platform
+Rel(analyst, Data.Portal, "Строит отчеты", "HTTPS")
+Rel(Data.Portal, Data.Api, "Запрашивает данные", "GraphQL")
+Rel(Data.Api, Data.OlapEngine, "Читает", "SQL")
+Rel(Data.Api, Data.Warehouse, "Читает", "SQL")
+Rel(Data.StreamingEngine, Data.Lake, "Пишет", "S3 API")
+Rel(Data.StreamingEngine, Data.OlapEngine, "Пишет", "ClickHouse Protocol")
+Rel(Data.BITool, Data.Warehouse, "Читает", "SQL")
+
+' Relationships - Event Bus
+Rel(Medical.PatientService, Integration.EventBroker, "Публикует события", "Kafka Protocol")
+Rel(Medical.AppointmentService, Integration.EventBroker, "Публикует события", "Kafka Protocol")
+Rel(Fintech.PaymentService, Integration.EventBroker, "Публикует события", "Kafka Protocol")
+Rel(AI.DiagnosisService, Integration.EventBroker, "Публикует события", "Kafka Protocol")
+Rel(Integration.EventBroker, Integration.StreamProcessor, "Потоковая обработка", "Kafka Protocol")
+Rel(Integration.StreamProcessor, Data.StreamingEngine, "Передает события", "Kafka Protocol")
+Rel(Integration.EventBroker, Integration.SchemaRegistry, "Валидирует схемы", "HTTPS")
+
+' Relationships - Platform Services
+Rel(Medical.Api, Platform.AuthService, "Проверяет токены", "OAuth 2.0")
+Rel(Fintech.Api, Platform.AuthService, "Проверяет токены", "OAuth 2.0")
+Rel(Medical.PatientService, Platform.NotificationService, "Отправляет уведомления", "gRPC")
+Rel(Fintech.PaymentService, Platform.AuditService, "Логирует действия", "gRPC")
+
+@enduml

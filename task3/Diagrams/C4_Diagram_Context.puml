@@ -1,0 +1,70 @@
+
+@startuml C4_Context_Diagram
+
+title C4 Context Diagram: Целевая архитектура "Будущее 2.0" (горизонт 3 года)
+
+skinparam defaultTextAlignment center
+
+set separator none
+
+top to bottom direction
+
+!$ICONURL = "https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/v3.0.0/icons"
+!include $ICONURL/common.puml
+!include $ICONURL/devicons/dotnet.puml
+!include $ICONURL/devicons/java.puml
+!include $ICONURL/devicons/go.puml
+!include $ICONURL/devicons/nodejs.puml
+!include $ICONURL/devicons2/csharp.puml
+
+!include $ICONURL/devicons/postgresql.puml
+!include $ICONURL/font-awesome/server.puml
+!include $ICONURL/font-awesome-5/database.puml
+
+!include <C4/C4_Container>
+
+
+Boundary(boundaryUsers, "<person>") {
+    Person(patient, "Пациент", "Пользователь медицинских услуг")
+}
+
+Boundary(boundaryStuff, "<person>") {
+    Person(doctor, "Врач", "Медицинский персонал")
+    Person(operator, "Оператор клиники", "Административный персонал")
+    Person(analyst, "Бизнес-аналитик", "Аналитик данных")
+    Person(manager, "Менеджер", "Руководитель подразделения")
+}
+
+Enterprise_Boundary("Medical_Boundary", "Экосистема Будущее 2.0") {
+    System(Medical.MedicalPlatform, "Медицинская платформа", "Управление пациентами, записями, медицинскими данными")
+    System(Medical.Fintech, "Финтех платформа", "Банковские услуги, кредиты, платежи")
+    System(Medical.AI, "AI платформа", "Диагностика, анализ снимков, рекомендации")
+    System(Medical.Data, "Платформа данных", "Витрина данных, аналитика, отчетность")
+    System(Medical.EventBus, "Событийная шина", "Асинхронная интеграция доменов")
+}
+
+System_Ext(ExtSystem.Pharmacy, "Фармацевтические компании", "Поставщики лекарств")
+System_Ext(ExtSystem.Equipment, "Производители оборудования", "Медицинское оборудование")
+System_Ext(ExtSystem.Regulators, "Регуляторы", "ЦБ, Минздрав, ФНС")
+System_Ext(ExtSystem.ExternalLabs, "Внешние лаборатории", "Партнерские лаборатории")
+
+Rel(patient, Medical.MedicalPlatform, "Записывается на прием, получает услуги")
+Rel(patient, Medical.Fintech, "Оплачивает услуги, берет кредиты")
+Rel(doctor, Medical.MedicalPlatform, "Ведет прием, назначает лечение")
+Rel(doctor, Medical.AI, "Использует AI для диагностики")
+Rel(operator, Medical.MedicalPlatform, "Регистрирует пациентов")
+Rel(analyst, Medical.Data, "Строит отчеты, анализирует данные")
+Rel(manager, Medical.Data, "Просматривает дашборды")
+
+Rel(Medical.MedicalPlatform, Medical.EventBus, "Публикует события", "Events")
+Rel(Medical.Fintech, Medical.EventBus, "Публикует события", "Events")
+Rel(Medical.AI, Medical.EventBus, "Публикует события", "Events")
+Rel(Medical.EventBus, Medical.Data, "Потоковая передача данных", "Event Stream")
+
+Rel(Medical.MedicalPlatform, ExtSystem.Pharmacy, "Заказывает лекарства", "API")
+Rel(Medical.MedicalPlatform, ExtSystem.Equipment, "Интегрируется с оборудованием", "HL7/FHIR")
+Rel(Medical.MedicalPlatform, ExtSystem.ExternalLabs, "Отправляет анализы", "API")
+Rel(Medical.Fintech, ExtSystem.Regulators, "Отчетность", "HTTPS")
+Rel(Medical.MedicalPlatform, ExtSystem.Regulators, "Отчетность", "HTTPS")
+
+@enduml
